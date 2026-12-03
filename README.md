@@ -1,13 +1,150 @@
-# 番茄拱棚种植管理系统
+<h1 align="center">🍅 番茄拱棚种植管理系统</h1>
 
-面向 **1 亩塑料拱棚番茄** 的单体 ERP：一茬一账，把农事、环境、植保、水肥、采收、库存、试验、用工和钱记在同一个库里。
+<p align="center">
+  面向 <b>1 亩塑料拱棚番茄</b> 的单体 ERP：一茬一账，把农事、环境、植保、水肥、采收、库存、试验、用工和钱，全部记在同一个库里。
+</p>
 
-- 后端：**FastAPI + SQLite（WAL）**，纯 Python，无 ORM、无重量级依赖
-- 前端：**Vue 3 + Vite 5 + Element Plus + Pinia**，后端直接托管 `frontend/dist`
-- 部署：Docker 多阶段构建（推荐）或裸机 Caddy + systemd
-- 规模：**28 个页面 / 43 张表 / 27 个通用 CRUD 资源**，`PRAGMA user_version = 4`
+<p align="center">
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-0.165-009688?logo=fastapi&logoColor=white">
+  <img alt="SQLite" src="https://img.shields.io/badge/SQLite-WAL-003B57?logo=sqlite&logoColor=white">
+  <img alt="Vue" src="https://img.shields.io/badge/Vue-3-42B883?logo=vue.js&logoColor=white">
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white">
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white">
+  <img alt="License" src="https://img.shields.io/badge/License-MIT-green">
+</p>
+
+<p align="center">
+  <a href="#-快速开始"><b>快速开始</b></a> ·
+  <a href="#-界面预览"><b>界面预览</b></a> ·
+  <a href="#-功能地图"><b>功能地图</b></a> ·
+  <a href="docs/device-ingest.md"><b>传感器接入</b></a> ·
+  <a href="#九api-概览"><b>API</b></a>
+</p>
+
+![种植概览](docs/screenshots/dashboard.webp)
+
+> **克隆即用，自带演示数据**：首次启动会自动装载内置演示库，浏览器打开就能看到下面这些真实可点的页面。
 
 ---
+
+## ✨ 亮点
+
+- **一茬一账**：每茬的收支、农事、环境、植保、采收、库存、试验全部按茬期归集；账面 / 完全成本 / 现金三种盈亏口径随行给出。
+- **不只是记账**：积温生长预测（GDD）、50 种病虫害按棚内温湿度预警、85 种农药百科与换算器、73 种肥料原料 + 32 套权威配方的自制肥求解器、TOMGRO / TOMSIM 双模型实验室、孟德尔遗传的育种推演 —— 农艺知识直接嵌在账本里。
+- **单文件数据库**：SQLite + WAL，无 ORM、无中间件，备份就是拷一个目录；一台小服务器 / 一台旧电脑就能跑。
+- **移动优先**：28 个页面全部有移动端布局，成员用手机就能记农事、拍病虫照片。
+- **认真做过安全**：Cookie 会话 + CSRF 双提交、角色与农场隔离、路径穿越收口、原子库存扣减、站点级审计，并有 104 个后端用例 + 89 个前端用例守护。
+
+---
+
+## 🚀 快速开始
+
+```bash
+git clone <你的仓库地址> tomato-erp && cd tomato-erp
+./start.sh          # Linux / macOS：装依赖 → 建前端 → 127.0.0.1:8000
+       # 或
+start.bat           # Windows：同上
+```
+
+打开 <http://127.0.0.1:8000>，用演示账号登录：
+
+| 角色 | 用户名 | 密码 |
+|---|---|---|
+| 站点管理员（owner） | `demo` | `demo1234` |
+| 农场成员（editor） | `demo_worker` | `demo1234` |
+
+> 演示库只写本地 `backend/data/`，不影响仓库里的模板。正式使用请删掉
+> `backend/data/tomato.db` 后重启，再用 `create_admin.py` 建真实管理员。
+
+**Docker 部署**（推荐生产）：
+
+```bash
+cp .env.example .env        # TOMATO_JWT_SECRET 必填：openssl rand -hex 32
+docker compose up -d --build
+```
+
+> 默认只绑 `127.0.0.1`；局域网访问需 `--lan`。Docker 以 uid 10001 运行，
+> 首次部署记得 `sudo chown -R 10001:10001 ./data`。完整部署（Caddy 自动 HTTPS /
+> systemd / 备份）见 [`deploy/DEPLOY.md`](deploy/DEPLOY.md)。
+
+---
+
+## 🖼️ 界面预览
+
+| 种植概览 | 开销记录 |
+|---|---|
+| ![](docs/screenshots/dashboard.webp) | ![](docs/screenshots/expenses.webp) |
+
+| 棚内环境 | 病虫害预警 |
+|---|---|
+| ![](docs/screenshots/environment.webp) | ![](docs/screenshots/pests.webp) |
+
+| 自制肥配方 | 育种工作台 |
+|---|---|
+| ![](docs/screenshots/fertilizer.webp) | ![](docs/screenshots/breeding.webp) |
+
+| 统计报表 | 农药换算 |
+|---|---|
+| ![](docs/screenshots/reports.webp) | ![](docs/screenshots/spraycalc.webp) |
+
+---
+
+## 🧱 技术栈
+
+| 层 | 选型 |
+|---|---|
+| 后端 | **FastAPI** + **SQLite（WAL）**，纯 Python，无 ORM、无重量级依赖 |
+| 前端 | **Vue 3** + **Vite 7** + **Element Plus** + **Pinia**，后端直接托管 `frontend/dist` |
+| 部署 | Docker 多阶段构建（推荐）或裸机 Caddy + systemd |
+| 规模 | **28 个页面 / 43 张表 / 27 个通用 CRUD 资源**，`PRAGMA user_version = 4` |
+
+---
+
+## 📋 功能地图
+
+> 完整细粒度说明见下方 [「二、功能地图」](#二功能地图)；这里先给你一张速览。
+
+| 生产 | 经营 |
+|---|---|
+| 种植概览 · 我的今天 · 这一茬 · 农事任务 | 记账（开销/收入/赊账/回款） |
+| 人员排班 · 棚内环境 · 交接日报 | 库存（采购/领用/移动加权均价） |
+| 病虫害预警 + 巡查 + 用药 + 安全间隔 | 购买清单 · 统计报表 · 产销预测 |
+| 农药百科 · 农药换算 · 水肥管理 · 自制肥配方 | 菜价行情 · 数据导出/备份 · 操作审计 |
+| 育种工作台 · 模型实验室 · 田间试验 · 地块/畦 | |
+
+---
+
+## 🔌 传感器接入
+
+任何能联网、能发 HTTP POST 的开发板都能接入：一条带 `X-Device-Token` 请求头的
+`POST /api/device/ingest` 即可，另可选 MQTT。五种板卡的可复制示例、字段表、
+错误码见 [`docs/device-ingest.md`](docs/device-ingest.md)。
+
+---
+
+## 🧪 测试与检查
+
+```bash
+pip install -r backend/requirements-dev.txt
+python -m pytest backend/tests -q          # 104 个后端用例（隔离临时库，不碰生产库）
+npm --prefix frontend run test             # 89 个前端用例
+npm run lint && npm run build              # ruff + eslint + vite build
+```
+
+CI（`.github/workflows/ci.yml`）在每次 push / PR 自动跑后端 ruff+pytest 与前端 lint+build。
+
+---
+
+## 📄 License
+
+本项目采用 [MIT License](LICENSE)。
+
+---
+
+<h2 id="-详细文档">📚 详细文档</h2>
+
+以下为原项目技术文档，按主题分节。
 
 ## 一、角色与权限
 
@@ -192,17 +329,7 @@ package.json              仓库级脚本入口：lint / lint:frontend / lint:ba
 
 ## 五、快速开始
 
-克隆后**直接启动即可看到演示数据**：首次启动时若 `backend/data/tomato.db` 不存在，
-会自动从 `demo/tomato.db` 装载一份内置演示库（示范农场 + 茬期 + 收支 + 环境 + 采收等），
-开箱即可浏览。演示登录账号：
-
-| 角色 | 用户名 | 密码 |
-|---|---|---|
-| 站点管理员（owner） | `demo` | `demo1234` |
-| 农场成员（editor） | `demo_worker` | `demo1234` |
-
-> 演示数据只写本地 `backend/data/`，不影响仓库里的模板。正式使用时删掉
-> `backend/data/tomato.db` 后重启即可从空库开始（或用 `create_admin.py` 建真实管理员）。
+> 演示账号与一键启动见顶部 [🚀 快速开始](#-快速开始)。本节补充开发与部署细节。
 
 ```bash
 start.bat                     # Windows：装依赖 / 构建前端 / 127.0.0.1:8000
@@ -275,7 +402,7 @@ npm run build           # vite build
 
 | Job | 内容 |
 |---|---|
-| `backend` | `ruff check backend` + `pytest backend/tests`（44 个用例） |
+| `backend` | `ruff check backend` + `pytest backend/tests`（104 个用例） |
 | `frontend` | `npm ci` + `eslint src` + `vite build` + `check:components` + `check:bundle` |
 
 本地没有远端时它不会自动跑，但 `npm run lint && python -m pytest backend/tests`
@@ -309,13 +436,12 @@ npm --prefix frontend run check:bundle        # 28 个视图 chunk 能否独立�
 一条命令跑完全部检查：
 
 ```bash
-source .venv/bin/activate
-npm run check     # lint(前端+后端) → build → 组件核查 → chunk 自检 → pytest
+bash start.sh      # 首次会自动创建 backend/.venv 并安装依赖
+npm run check      # lint(前端+后端) → build → 组件核查 → chunk 自检 → pytest
 ```
 
-> 2026-11-29 之前只有 `backend/smoke_test*.py` 这类手工脚本，需要先起服务、给真实
-> 凭据，而且**跑一次就是往生产库里写一次数据**——审计时就是这么把生产库改脏的。
-> 现在测试库是隔离的临时文件，随便跑。
+> 测试库是隔离的临时文件（`conftest.py` 把 `TOMATO_DB_PATH` 指到临时目录），
+> 随便跑都不会碰你的 `backend/data/tomato.db`。
 
 ---
 
@@ -490,7 +616,7 @@ Content-Type: application/json
 4. **自制肥求解是贪心**（Ca→P→Mg→K→N→微肥），不是最低成本线性规划；S 不参与达标；EC 为粗估。
 5. **试验统计只有 Welch t 检验**：两组比较，未做 ANOVA/多重比较校正。
 6. **外部依赖**：Open-Meteo（GDD/气象）与北京市发改委菜价；均有缓存与失败回退，断网时不可用。
-7. **演示库**：`backend/data/tomato.db` 是 1 农场 / 3 账号 / 3 茬期 / 130 任务 / 283 审计的演示库，不能当生产库。
+7. **演示库**：`demo/tomato.db` 是 1 个示范农场 / 2 个演示账号（`demo`、`demo_worker`）/ 1 茬期的合成数据，仅用于体验，不要当生产库。
 8. **批处理脚本保持 GBK + `chcp 936`**（实测 UTF-8 + `chcp 65001` 在部分 cmd 环境会偶发截断中文输出）。
 9. **Docker / systemd 未在真实 Linux 环境验证**（开发机为 Windows）。
 
