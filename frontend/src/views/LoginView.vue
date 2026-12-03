@@ -124,7 +124,7 @@ async function submit() {
           <span>🔒</span> {{ $t('login.security') }}
         </div>
         <div class="setup-note">
-          {{ $t('login.setup') }}
+          <strong>{{ $t('login.demoTitle') }}</strong> {{ $t('login.demoHint') }}
         </div>
       </section>
     </div>

@@ -112,6 +112,8 @@ export default {
     fillBoth: '请输入用户名和密码', loginFailed: '登录失败',
     foot: '成员账号由管理员创建，忘记密码请联系管理员重置',
     security: '登录限速保护 · 数据保存在你的农场',
-    setup: '首次部署？在服务器 backend 目录运行 create_admin.py 创建管理员。'
+    setup: '首次部署？在服务器 backend 目录运行 create_admin.py 创建管理员。',
+    demoTitle: '演示数据：',
+    demoHint: '账号 demo / demo1234（管理员），demo_worker / demo1234（成员）。正式使用请删库后用 create_admin.py 建真实账号。'
   }
 }

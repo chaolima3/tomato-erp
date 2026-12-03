@@ -112,6 +112,8 @@ export default {
     fillBoth: 'Please enter username and password', loginFailed: 'Login failed',
     foot: 'Accounts are created by the administrator; contact them to reset a password',
     security: 'Rate-limited login · Data stays on your farm',
-    setup: 'First deploy? Run create_admin.py in the backend folder to create an admin.'
+    setup: 'First deploy? Run create_admin.py in the backend folder to create an admin.',
+    demoTitle: 'Demo data:',
+    demoHint: 'demo / demo1234 (admin), demo_worker / demo1234 (member). For production, delete the demo DB and create real accounts with create_admin.py.'
   }
 }
