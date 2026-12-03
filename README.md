@@ -130,7 +130,7 @@ docker compose up -d --build
 ## 🧪 测试与检查
 
 ```bash
-pip install -r backend/requirements-dev.txt
+pip install -r backend/requirements-dev.lock
 python -m pytest backend/tests -q          # 104 个后端用例（隔离临时库，不碰生产库）
 npm --prefix frontend run test             # 89 个前端用例
 npm run lint && npm run build              # ruff + eslint + vite build
@@ -296,7 +296,11 @@ backend/
     audit.py              审计写入与查询（农场级 + 站点级两种作用域）
     logging_setup.py      滚动文件日志
   data/                   tomato.db + secret.key + uploads/（gitignored）
-  tests/                  pytest 用例：认证/CSRF、授权矩阵、安全边界（52 个）
+  tests/                  pytest 用例：认证/CSRF、授权矩阵、安全边界（104 个）
+  requirements.txt        运行依赖（精确版本）
+  requirements.lock       运行依赖锁文件（uv --generate-hashes，带 sha256）
+  requirements-dev.txt    开发依赖输入清单（pytest/httpx/ruff）
+  requirements-dev.lock   开发依赖锁文件（CI 与本地测试装这个）
   create_admin.py         本地创建管理员
   secure_admin.py         接管管理员 / 禁用 demo / 清理测试账号 / 审计脱敏
   cleanup_demo.py         清理测试农场与账号（默认 dry-run）
@@ -317,7 +321,7 @@ deploy/                   Caddyfile / Caddyfile.docker / tomato.service / backup
                           / archive_audit_logs.sh / DEPLOY.md
 docs/                     设备接入与移动端基线文档
 demo/                     演示库模板（tomato.db，仅合成数据）；首次启动自动装载
-Dockerfile                多阶段：node:20 构建 → python:3.12-slim 运行
+Dockerfile                多阶段：node:22 构建 → python:3.12-slim 运行
 docker-compose.yml        应用 + ./data 卷，127.0.0.1:8000
 docker-compose.caddy.yml  Caddy 自动 HTTPS（覆盖端口发布）
 start.bat / start.sh      一键启动（默认 127.0.0.1，--lan 才暴露局域网）
@@ -419,7 +423,7 @@ npm run build           # vite build
 测试已从「需要真实服务 + 真实凭据的手工冒烟脚本」改成 **pytest 用例**：
 
 ```bash
-pip install -r backend/requirements-dev.txt
+pip install -r backend/requirements-dev.lock
 python -m pytest backend/tests -q
 ```
 

@@ -4,8 +4,8 @@ services:
       context: .
       args:
         # 审计 2026-11-29 P3-7：镜像版本可被 .env 覆盖，生产建议锁到 digest
-        # （NODE_IMAGE=node:20-alpine@sha256:...）
-        NODE_IMAGE: ${NODE_IMAGE:-node:20-alpine}
+        # （NODE_IMAGE=node:22-alpine@sha256:...）
+        NODE_IMAGE: ${NODE_IMAGE:-node:22-alpine}
         PYTHON_IMAGE: ${PYTHON_IMAGE:-python:3.12-slim}
     image: tomato-erp
     container_name: tomato

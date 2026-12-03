@@ -3,12 +3,12 @@
 # 构建出来的镜像不是一回事，出问题无法复现。这里把镜像做成构建参数，
 # 生产环境在 .env 里锁到 digest 即可，不用改本文件：
 #
-#   NODE_IMAGE=node:20-alpine@sha256:<digest>
+#   NODE_IMAGE=node:22-alpine@sha256:<digest>
 #   PYTHON_IMAGE=python:3.12-slim@sha256:<digest>
 #   CADDY_IMAGE=caddy:2-alpine@sha256:<digest>
 #
 # 取 digest：docker pull <image> && docker image inspect --format='{{index .RepoDigests 0}}' <image>
-ARG NODE_IMAGE=node:20-alpine
+ARG NODE_IMAGE=node:22-alpine
 ARG PYTHON_IMAGE=python:3.12-slim
 
 # ---------- 阶段1：构建前端 ----------

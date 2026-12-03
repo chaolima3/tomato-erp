@@ -1,5 +1,21 @@
-# 开发/测试依赖（生产镜像只装 requirements.lock）
--r requirements.lock
+# 开发/测试依赖的「输入清单」——不要直接 pip install 这个文件。
+#
+# 安装请用编译好的、带 hash 的锁文件：
+#   pip install -r backend/requirements-dev.lock
+#
+# 2026-12-03 CI 修复背景：
+#   requirements.lock 由 uv --generate-hashes 生成，pip 只要在里面看到 --hash
+#   就自动进入 --require-hashes 模式；此时同一命令行的其它文件必须逐行带 hash。
+#   以前 CI 直接 `pip install -r requirements-dev.txt`，而 pytest/httpx/ruff 没有
+#   hash，于是报 “Hashes are required in --require-hashes mode”。
+#   现在把开发依赖也编译成 requirements-dev.lock（全量带 hash），CI 装锁文件。
+#
+# 更新方式（升级 pytest/ruff 等）：
+#   uv pip compile --generate-hashes --python-version 3.12 \
+#       backend/requirements-dev.txt -o backend/requirements-dev.lock
+
+# 运行依赖：引用未锁的输入清单，由 uv 一并编译进 requirements-dev.lock
+-r requirements.txt
 
 # 测试
 pytest==9.2.0
