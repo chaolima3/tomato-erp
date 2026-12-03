@@ -41,7 +41,7 @@
 ## 🚀 快速开始
 
 ```bash
-git clone <你的仓库地址> tomato-erp && cd tomato-erp
+git clone https://github.com/chaolima3/tomato-erp.git && cd tomato-erp
 ./start.sh          # Linux / macOS：装依赖 → 建前端 → 127.0.0.1:8000
        # 或
 start.bat           # Windows：同上
