@@ -1,6 +1,10 @@
 <h1 align="center">🍅 番茄拱棚种植管理系统</h1>
 
 <p align="center">
+  🇨🇳 <b>中文</b> · 🇬🇧 <a href="README.en.md"><b>English</b></a>
+</p>
+
+<p align="center">
   面向 <b>1 亩塑料拱棚番茄</b> 的单体 ERP：一茬一账，把农事、环境、植保、水肥、采收、库存、试验、用工和钱，全部记在同一个库里。
 </p>
 
@@ -629,44 +633,3 @@ Content-Type: application/json
 - 换行符由 `.gitattributes` 统一：`.bat` 强制 CRLF，`.sh` / `deploy/*` 强制 LF（避免 Windows checkout 后 Linux 上 `bad interpreter`）。已入库的文本文件在一次 EOL 规范化后全部转为 LF。
 - 版本控制：本地 `git` 仓库（`main` 分支）。
 
----
-
-## 十四、更新记录
-
-### 2026-11-29 · 第四轮审计修复落地 + 目录精简
-
-独立审计（活体启动服务做越权/限速/路径穿越验证）发现 2 个 P1、2 个 P2、8 个 P3，
-已全部修复。
-
-| 级别 | 问题 | 修复 |
-|---|---|---|
-| **P1** | 管理员建号 / 重置密码 / 删号**完全没有审计留痕**（审计中间件依赖 farm_id，管理端点不走农场上下文） | 新增 `scope` 列与站点级审计（`scope='site'`），`GET /api/admin/audit_logs` + 「操作日志 → 站点级操作」页签 |
-| **P1** | 项目**没有任何版本控制**（无 `.git`），26k 行代码只有磁盘一份拷贝 | `git init` + 首次全量提交 + CI |
-| **P2** | `secret.key` / `tomato.db` 权限 0644，同机账号可读走 JWT 签名密钥 | 存量文件也补 `chmod 0600`（`config.harden_file`），失败只告警不阻断启动 |
-| **P2** | 登录限速的失败计数器无上限增长（轮换用户名 → 条目永不回收） | LRU 封顶 4096 条 + 定期清扫过期条目 |
-| **P3** | JWT 存 localStorage，XSS 可直接读走 | access/refresh 改 HttpOnly + SameSite=Strict Cookie；新增 CSRF 双提交令牌；登录响应体不再下发令牌 |
-| **P3** | element-plus 整包打进 940KB chunk | 改按需引入，最大 chunk 104KB；CSS 主包 366KB → 13KB |
-| **P3** | 审计日志只增不减且无归档手段 | 新增 `deploy/archive_audit_logs.sh`（手动归档，删除需 `--prune-days --yes` 二次确认） |
-| **P3** | 依赖全用 `>=`，镜像用浮动 tag | `requirements.txt` 锁直接依赖；`requirements.lock` 锁传递依赖与哈希；镜像改为构建参数，生产可锁 digest |
-| **P3** | `npm run lint` 因 `.bin` 权限位报 Permission denied | 修复权限 + `postinstall` 自愈脚本 |
-| **P3** | 无自动化测试与 CI | 52 个 pytest 用例 + `.github/workflows/ci.yml`（后端 ruff+pytest / 前端 lint+build） |
-
-**目录精简**：删除一次性验证脚本、界面走查截图与手工冒烟脚本（已被 pytest 取代）。
-
-**数据库迁移**：`PRAGMA user_version` 3 → 4（`audit_logs` 新增 `scope` 列，默认 `'farm'`）。
-
-### 2026-11-28 · 第三轮审计修复落地
-
-全库审计（后端安全 / 业务逻辑与并发 / 前端 / 部署与 ESP32，关键发现均经实测验证）后修复以下问题，30 项定向并发与功能测试全部通过：
-
-| 类别 | 修复内容 |
-|---|---|
-| P1 破坏性原语 | `X-Farm-Id` / 路径 farm_id 全链路按 uuid 格式 + 农场存在性校验；`/api/clear`、删农场、媒体目录不再可被 `..` 穿越（曾可删光整个 data 目录） |
-| P1 库存一致性 | 领用扣减改原子条件 UPDATE：并发不丢更新、不超扣、删单回退不凭空造库存 |
-| P1 凭据 | 密码与密钥不再硬编码，全部走环境变量 / 运行时生成 |
-| P2 并发 | avg_cost 移动加权按写库时现算；分次回款 create+PUT 均拦截超付（PUT 原先完全无校验）；设备并发上报不再 500/丢读数；注册竞态不再产生双 admin |
-| P2 算法 | GDD 阶段预测恢复未来日期（16 天预报参与推演）；棚内高湿病害用当日最高湿度判定（`hmax` 缺键修复） |
-| P2 门禁 | 自制肥审批拦截「目标>0 但实际=0」的缺养分/空配方 |
-| P2 资源 | 菜价 code 白名单 + 内存缓存/锁/节流封顶 |
-| P2 前端 | 弱网冷启动不再误清 7 天 refresh token；切农场不再丢新农场响应；三 token 纵深缺口已在文档标注 |
-| P3 | serve_media 仅收 media token、secret.key 0600、备份目录 700、systemd 加固、审计注释口径纠正 |
