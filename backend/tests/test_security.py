@@ -88,10 +88,16 @@ def test_security_headers_present(owner_client):
 
 
 def test_openapi_not_exposed(client):
-    """生产环境不暴露接口结构。"""
+    """生产环境不暴露接口结构。
+
+    生产关闭 openapi_url 后，/openapi.json 应由 SPA 回退返回前端 HTML（200），
+    或直接 404（部署未构建前端时，如 CI 的后端 job）。两种都不应返回 OpenAPI 文档。
+    """
     r = client.get('/openapi.json')
-    assert r.status_code == 200
-    assert not r.text.lstrip().startswith('{'), 'openapi.json 返回了 JSON，接口结构泄露'
+    assert r.status_code in (200, 404)
+    body = r.text.lstrip()
+    # 404 时会返回 {"detail":"Not Found"} 这类错误体，属正常；关键是不能出现 OpenAPI 结构
+    assert '"openapi"' not in body, 'openapi.json 返回了 OpenAPI 文档，接口结构泄露'
 
 
 def test_register_requires_admin(client, accounts):
