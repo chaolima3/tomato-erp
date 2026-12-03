@@ -1,0 +1,45 @@
+# ---------- 运行数据（绝不入库） ----------
+backend/data/
+backend/data*/
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/secret.key
+**/uploads/
+
+# 演示库：仅含合成数据、无个人信息的只读模板，允许入库
+!demo/tomato.db
+
+# ---------- 依赖与构建产物 ----------
+node_modules/
+frontend/dist/
+__pycache__/
+*.pyc
+.venv/
+
+# ---------- 本地备份 / 临时文件 ----------
+_backup_*/
+*.bak
+*.orig
+_srv.log
+$null
+.commandcode/
+.verify/
+.zcode/
+server_err.log
+server_out.log
+server_*.log
+gui-test-screenshots/
+-p/
+
+# ---------- Lint/Test 缓存 ----------
+.ruff_cache/
+.eslintcache
+.pytest_cache/
+htmlcov/
+.coverage
+
+# ---------- 环境与密钥 ----------
+.env
+.env.local
+

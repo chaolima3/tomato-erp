@@ -1,0 +1,52 @@
+services:
+  tomato:
+    build:
+      context: .
+      args:
+        # 审计 2026-11-29 P3-7：镜像版本可被 .env 覆盖，生产建议锁到 digest
+        # （NODE_IMAGE=node:20-alpine@sha256:...）
+        NODE_IMAGE: ${NODE_IMAGE:-node:20-alpine}
+        PYTHON_IMAGE: ${PYTHON_IMAGE:-python:3.12-slim}
+    image: tomato-erp
+    container_name: tomato
+    restart: unless-stopped
+    init: true
+    ports:
+      # 只绑本机回环：反代（Caddy）与本地访问走 127.0.0.1，公网无法绕过 TLS 直连后端。
+      # 需要从其他机器直连（无 Caddy）时，把地址改成具体的内网 IP，不要写 0.0.0.0。
+      - "127.0.0.1:8000:8000"
+    environment:
+      # 必填：固定随机长字符串（openssl rand -hex 32）；未设置会拒绝启动
+      TOMATO_JWT_SECRET: ${TOMATO_JWT_SECRET:?请在 .env 设置 TOMATO_JWT_SECRET（openssl rand -hex 32）}
+      # 首个管理员引导：仅本地开发临时置 1；公网部署保持 0，用 create_admin.py 建号
+      TOMATO_BOOTSTRAP_OPEN: ${TOMATO_BOOTSTRAP_OPEN:-0}
+      # 同源部署留空：不注册 CORS；仅前后端分域时配置来源
+      TOMATO_CORS_ORIGINS: ${TOMATO_CORS_ORIGINS:-}
+      # 审计 M9：以前没透传，.env 里写 TOMATO_DEBUG=1 在容器部署下完全无效
+      TOMATO_DEBUG: ${TOMATO_DEBUG:-0}
+      # Cookie 的 Secure 属性：auto（默认，HTTPS 时自动开）/ 1 强制开 / 0 强制关
+      # 裸机 HTTP 部署且没走 Caddy 时要设 0，否则浏览器不回传 Cookie，登录会静默失效
+      TOMATO_COOKIE_SECURE: ${TOMATO_COOKIE_SECURE:-auto}
+      # 仅信任 compose 自建网络的转发头，收窄 Dockerfile 的默认值
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-172.30.0.0/24}
+      # 可选 MQTT：与 .env.example 保持一致，标准镜像也已安装 paho-mqtt
+      TOMATO_MQTT_BROKER: ${TOMATO_MQTT_BROKER:-}
+      TOMATO_MQTT_PORT: ${TOMATO_MQTT_PORT:-1883}
+      TOMATO_MQTT_USER: ${TOMATO_MQTT_USER:-}
+      TOMATO_MQTT_PASS: ${TOMATO_MQTT_PASS:-}
+      TOMATO_MQTT_TLS: ${TOMATO_MQTT_TLS:-0}
+      TOMATO_MQTT_TOPIC: ${TOMATO_MQTT_TOPIC:-tomato/+/env}
+      TOMATO_MQTT_TOKEN: ${TOMATO_MQTT_TOKEN:-}
+      TOMATO_DEVICE_RETAIN_DAYS: ${TOMATO_DEVICE_RETAIN_DAYS:-90}
+    volumes:
+      # 全部持久化数据：tomato.db + uploads + JWT 密钥
+      - ./data:/app/backend/data
+    networks:
+      - tomato-net
+
+networks:
+  tomato-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

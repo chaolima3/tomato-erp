@@ -1,0 +1,34 @@
+# 叠加文件：需要 HTTPS 域名时使用
+# docker compose -f docker-compose.yml -f docker-compose.caddy.yml up -d
+services:
+  # 启用 Caddy 后不再把后端端口发布到宿主机：
+  # 以前基础 compose 的 8000:8000 仍然生效，公网可绕过 HTTPS 直连明文后端。
+  # ⚠️ Compose 对 ports 是「合并」而不是「替换」，写 `ports: []` 不起作用；
+  # 必须用 `!reset`（Compose ≥ 2.24）或 `!override` 才能清空基础文件的端口映射。
+  tomato:
+    ports: !reset []
+
+  caddy:
+    # 审计 2026-11-29 P3-7：可在 .env 里锁到 digest
+    # （CADDY_IMAGE=caddy:2-alpine@sha256:...）
+    image: ${CADDY_IMAGE:-caddy:2-alpine}
+    container_name: tomato-caddy
+    restart: unless-stopped
+    depends_on:
+      - tomato
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      # 在 .env 中设置 DOMAIN=你的域名
+      DOMAIN: ${DOMAIN:?请在 .env 中设置 DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile.docker:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - tomato-net
+
+volumes:
+  caddy_data:
+  caddy_config:

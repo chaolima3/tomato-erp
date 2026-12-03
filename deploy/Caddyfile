@@ -1,0 +1,16 @@
+# 反向代理全部流量到 FastAPI（API + 媒体 + 前端静态页都由后端提供）
+# 换成你的域名；Caddy 会自动申请/续期 HTTPS 证书
+tomato.example.com {
+	encode gzip
+
+	# 让后端拿到真实客户端 IP（登录限流与审计日志依赖它）。
+	# 审计 2026-12-02 P3-1：显式覆盖客户端可伪造的 X-Forwarded-For 为 TCP
+	# 对端地址，防止伪造值残留链上被 uvicorn 采信（轮换限速桶/污染审计 IP）；
+	# Proto 固化 https（Caddy 已终结 TLS，Cookie Secure 属性据此协商）。
+	# 部署时务必让 uvicorn 信任本机反代：deploy/tomato.service 已通过
+	# FORWARDED_ALLOW_IPS 限定来源，客户端无法伪造 X-Forwarded-For。
+	reverse_proxy 127.0.0.1:8000 {
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto https
+	}
+}

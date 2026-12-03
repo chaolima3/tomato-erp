@@ -1,0 +1,9 @@
+# 开发/测试依赖（生产镜像只装 requirements.lock）
+-r requirements.lock
+
+# 测试
+pytest==9.2.0
+httpx==0.29.0
+
+# 静态检查
+ruff==0.17.6

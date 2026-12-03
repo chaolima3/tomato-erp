@@ -1,0 +1,49 @@
+[Unit]
+Description=Tomato Farm ERP Backend (FastAPI)
+After=network.target
+
+[Service]
+Type=simple
+User=tomato
+Group=tomato
+WorkingDirectory=/opt/tomato/backend
+# 时区必须固定：茬期天数、积温统计、菜价当日缓存都按本地日期计算。
+# 未设置时容器外的 VPS 默认 UTC，每天 08:00 前的「今天」会被算成前一天。
+Environment=TZ=Asia/Shanghai
+# JWT 密钥放在 /etc/tomato/tomato.env：TOMATO_JWT_SECRET=<openssl rand -hex 32>
+# 未设置时使用 data/secret.key 自动生成（首次启动持久化）；弱密钥会拒绝启动
+EnvironmentFile=-/etc/tomato/tomato.env
+# 同源反代无需 CORS；如前后端分域部署再配置
+Environment=TOMATO_CORS_ORIGINS=
+# Cookie 的 Secure 属性（审计 2026-11-29）：
+#   auto —— 请求走 HTTPS（含反代 X-Forwarded-Proto: https）时自动加 Secure
+#   1/0  —— 强制开/关
+# 前面挂了 Caddy 且是 HTTPS 域名就用 auto；裸机纯 HTTP 访问要设 0，
+# 否则浏览器不回传 Secure Cookie，表现为「登录成功但立刻掉线」。
+Environment=TOMATO_COOKIE_SECURE=auto
+# 首个管理员用 create_admin.py 在服务器本地创建（保持 0 防止首账号被抢注）
+# Environment=TOMATO_BOOTSTRAP_OPEN=1
+# 关闭访问日志，避免媒体链接中的 token 进入日志
+# 只信任本机反代的转发头：不设这个，Caddy 后面所有客户端会共用 127.0.0.1，
+# 登录限流与审计 IP 全部失真；设成 * 则客户端可以伪造 IP。
+Environment=FORWARDED_ALLOW_IPS=127.0.0.1
+# 单进程：登录限速/审计为进程内实现，多 worker 会削弱限速效果
+ExecStart=/opt/tomato/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --proxy-headers --no-access-log
+Restart=always
+RestartSec=3
+# 审计3 P3：systemd 层加固——应用只写 backend/data，不需要提权与 /usr、/etc 写权限
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/tomato/backend/data
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,36 @@
+// 菜价品类英文名映射：key 为上游返回的中文品名（后端/上游是源，不能改），
+// value 为英文显示名。未命中的品名在视图层降级显示中文原文。
+// 键集合必须与 zh/priceItem.js 完全一致（npm run check:i18n 会校验）。
+export default {
+  '大白菜': 'Napa cabbage',
+  '土豆': 'Potato',
+  '西红柿': 'Tomato',
+  '黄瓜': 'Cucumber',
+  '葱头': 'Onion',
+  '胡萝卜': 'Carrot',
+  '圆茄子': 'Round eggplant',
+  '豆角': 'Yardlong bean',
+  '圆白菜': 'Cabbage',
+  '芹菜': 'Celery',
+  '白萝卜': 'White radish',
+  '心里美萝卜': 'Watermelon radish',
+  '青椒': 'Green pepper',
+  '冬瓜': 'Winter melon',
+  '菠菜': 'Spinach',
+  '小白菜': 'Baby bok choy',
+  '莴笋': 'Celtuce',
+  '菜花': 'Cauliflower',
+  '韭菜': 'Chinese chives',
+  '蒜苗': 'Garlic sprouts',
+  '生菜': 'Lettuce',
+  '尖椒': 'Hot pepper',
+  '平菇': 'Oyster mushroom',
+  '苦瓜': 'Bitter melon',
+  '生姜': 'Ginger',
+  '油菜': 'Yu choy',
+  '大葱': 'Scallion',
+  '大蒜': 'Garlic',
+  '黄豆芽': 'Soybean sprouts',
+  '绿豆芽': 'Mung bean sprouts',
+  '油麦菜': 'A-choy'
+}

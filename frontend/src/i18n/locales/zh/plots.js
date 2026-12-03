@@ -1,0 +1,62 @@
+export default {
+  action: { add: '＋ 新增地块' },
+  stat: {
+    plotCount: '地块/畦数量',
+    plotCountFoot: '棚内分区',
+    totalArea: '合计面积',
+    totalAreaFoot: '折合 {mu} 亩',
+    totalPlants: '合计株数',
+    totalPlantsFoot: '按地块录入',
+    perMuPlants: '亩均株数',
+    perMuFoot: '株/亩'
+  },
+  areaWarn: '⚠️ 地块合计 {total}㎡ ≈ {mu} 亩，与农场设置 {farm} 亩不一致。请核对地块面积或农场面积，否则亩产/亩均成本会失真。',
+  table: {
+    title: '地块明细',
+    hint: '面积、株数、当前品种与轮作',
+    name: '地块/畦',
+    area: '面积(㎡)',
+    size: '长×宽(米)',
+    rows: '行数',
+    plants: '株数',
+    variety: '当前品种',
+    lastCrop: '上茬作物',
+    note: '备注',
+    actions: '操作'
+  },
+  btn: { edit: '编辑', rotation: '轮作', del: '删', cancel: '取消', save: '保存' },
+  empty: '还没有地块，点右上角「新增地块」开始',
+  dialog: {
+    editTitle: '编辑地块',
+    createTitle: '新增地块',
+    name: '地块/畦名称',
+    namePh: '如：南畦 / 1号畦',
+    area: '面积（㎡）',
+    rows: '行数',
+    length: '长度（米）',
+    width: '宽度（米）',
+    plants: '株数',
+    variety: '当前品种',
+    varietyPh: '不指定',
+    lastCrop: '上茬作物',
+    lastCropPh: '如：黄瓜',
+    note: '备注（可选）',
+    rotationTitle: '轮作记录：{name}',
+    rotYear: '年份',
+    rotYearPh: '2026',
+    rotCrop: '作物',
+    rotCropPh: '如：番茄 / 黄瓜 / 休耕',
+    addRotation: '＋ 添加轮作记录',
+    emptyRotation: '还没有轮作记录'
+  },
+  msg: {
+    nameRequired: '请填写地块/畦名称',
+    saved: '已保存',
+    deleteTitle: '删除确认',
+    confirmDeletePlot: '确定删除地块「{name}」？轮作记录也会一并删除。',
+    deleted: '已删除',
+    cropRequired: '请填写作物名称',
+    rotationAdded: '已添加轮作记录',
+    confirmDeleteRotation: '确定删除「{year} {crop}」这条轮作记录？'
+  }
+}

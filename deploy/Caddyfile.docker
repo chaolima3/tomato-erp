@@ -1,0 +1,12 @@
+# 域名来自 caddy 服务的 DOMAIN 环境变量（docker-compose.caddy.yml）
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy tomato:8000 {
+		# 审计 2026-12-02 P3-1：Caddy 默认「保留并追加」客户端传入的
+		# X-Forwarded-For，伪造值会留在链上；uvicorn 按受信代理取链时会
+		# 采信伪造值（限速桶被轮换、审计 IP 被污染）。显式覆盖为 TCP 对端
+		# 地址，链上只剩可信值；Proto 同步固化（Caddy 已终结 TLS）。
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto https
+	}
+}

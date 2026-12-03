@@ -1,0 +1,33 @@
+# 统一换行符：避免 Windows 上 checkout 后把 shell 脚本变成 CRLF（Linux 下会 bad interpreter）
+* text=auto eol=lf
+
+# Windows 批处理必须是 CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Linux/macOS 脚本与环境文件保持 LF
+*.sh text eol=lf
+deploy/* text eol=lf
+Dockerfile text eol=lf
+docker-compose*.yml text eol=lf
+.env.example text eol=lf
+
+# 二进制，不做换行符转换
+*.db binary
+*.db-wal binary
+*.db-shm binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.bmp binary
+*.ico binary
+*.mp4 binary
+*.webm binary
+*.mov binary
+*.zip binary
+*.gz binary
+*.woff binary
+*.woff2 binary

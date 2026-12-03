@@ -1,0 +1,62 @@
+export default {
+  action: { add: '＋ Add plot' },
+  stat: {
+    plotCount: 'Plots / beds',
+    plotCountFoot: 'Sections in the greenhouse',
+    totalArea: 'Total area',
+    totalAreaFoot: '= {mu} mu',
+    totalPlants: 'Total plants',
+    totalPlantsFoot: 'Entered per plot',
+    perMuPlants: 'Plants per mu',
+    perMuFoot: 'plants/mu'
+  },
+  areaWarn: '⚠️ Plot total {total}㎡ ≈ {mu} mu, inconsistent with the farm setting of {farm} mu. Check plot areas or the farm area, otherwise per-mu yield/cost will be distorted.',
+  table: {
+    title: 'Plot details',
+    hint: 'Area, plants, current variety and rotation',
+    name: 'Plot / bed',
+    area: 'Area (㎡)',
+    size: 'L×W (m)',
+    rows: 'Rows',
+    plants: 'Plants',
+    variety: 'Current variety',
+    lastCrop: 'Previous crop',
+    note: 'Note',
+    actions: 'Actions'
+  },
+  btn: { edit: 'Edit', rotation: 'Rotation', del: 'Del', cancel: 'Cancel', save: 'Save' },
+  empty: 'No plots yet. Click "Add plot" at the top right to start',
+  dialog: {
+    editTitle: 'Edit plot',
+    createTitle: 'Add plot',
+    name: 'Plot / bed name',
+    namePh: 'e.g. South bed / Bed 1',
+    area: 'Area (㎡)',
+    rows: 'Rows',
+    length: 'Length (m)',
+    width: 'Width (m)',
+    plants: 'Plants',
+    variety: 'Current variety',
+    varietyPh: 'Not set',
+    lastCrop: 'Previous crop',
+    lastCropPh: 'e.g. Cucumber',
+    note: 'Note (optional)',
+    rotationTitle: 'Rotation records: {name}',
+    rotYear: 'Year',
+    rotYearPh: '2026',
+    rotCrop: 'Crop',
+    rotCropPh: 'e.g. Tomato / Cucumber / Fallow',
+    addRotation: '＋ Add rotation record',
+    emptyRotation: 'No rotation records yet'
+  },
+  msg: {
+    nameRequired: 'Please enter the plot/bed name',
+    saved: 'Saved',
+    deleteTitle: 'Confirm deletion',
+    confirmDeletePlot: 'Delete plot "{name}"? Its rotation records will be deleted too.',
+    deleted: 'Deleted',
+    cropRequired: 'Please enter the crop name',
+    rotationAdded: 'Rotation record added',
+    confirmDeleteRotation: 'Delete this rotation record "{year} {crop}"?'
+  }
+}

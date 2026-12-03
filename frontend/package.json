@@ -1,0 +1,43 @@
+{
+  "name": "tomato-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "postinstall": "node scripts/fix-bin-permissions.mjs",
+    "check:components": "node scripts/check-components.mjs",
+    "check:mobile": "node scripts/check-mobile.mjs",
+    "check:mobile:viewports": "node scripts/mobile-viewports.mjs",
+    "check:mobile:dialogs": "node scripts/dialog-audit.mjs",
+    "check:mobile:locale": "node scripts/mobile-locale.mjs",
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "check:bundle": "node scripts/check-bundle.mjs"
+  },
+  "dependencies": {
+    "axios": "^1.7.0",
+    "element-plus": "^2.8.0",
+    "pinia": "^2.2.0",
+    "vue": "^3.4.0",
+    "vue-i18n": "^11.4.24",
+    "vue-router": "^4.4.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@vitejs/plugin-vue": "6.0.11",
+    "eslint": "^10.15.0",
+    "eslint-plugin-vue": "^10.12.1",
+    "globals": "^17.14.0",
+    "jsdom": "^31.0.1",
+    "unplugin-vue-components": "^32.1.0",
+    "vite": "7.3.8",
+    "vitest": "^5.1.2",
+    "vue-eslint-parser": "^10.4.2"
+  }
+}

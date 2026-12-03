@@ -1,0 +1,13 @@
+{
+  "name": "tomato",
+  "private": true,
+  "description": "番茄大棚管理系统（FastAPI + Vue 3）——仓库级脚本入口",
+  "scripts": {
+    "lint": "npm run lint:frontend && npm run lint:backend",
+    "lint:frontend": "npm --prefix frontend run lint",
+    "lint:backend": "ruff check backend",
+    "build": "npm --prefix frontend run build",
+    "check": "npm run lint && npm run build && npm --prefix frontend run check:components && npm --prefix frontend run check:bundle && npm run test",
+    "test": "python -m pytest backend/tests -q"
+  }
+}

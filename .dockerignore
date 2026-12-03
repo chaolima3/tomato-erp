@@ -1,0 +1,31 @@
+# 依赖与构建产物（镜像内重新构建）
+frontend/node_modules
+frontend/dist
+node_modules
+
+# 运行数据与密钥（绝不进镜像，用卷持久化）
+# 注意：dockerignore 的 * 不跨 /，原来的 `backend/data` + `*.db` 会漏掉同级备份目录
+# （如 backend/data_ux_backup_*/），而 Dockerfile 的 `COPY backend/` 仍会把它打进镜像。
+# 下面用 目录通配 + ** 双保险，覆盖 live 与所有备份副本里的 db / 密钥 / 上传件。
+backend/data
+backend/data*
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/secret.key
+**/uploads
+# 例外：只含合成数据的演示库模板需要进镜像（首次启动自动装载）
+!demo/
+!demo/tomato.db
+
+# Python
+**/__pycache__
+**/*.pyc
+.venv
+
+# 其他
+.git
+deploy/backups
+# 本地凭据不进构建上下文（docker build 会把整个上下文发送到 daemon，
+# 缓存/调试记录可能残留）。
+.env

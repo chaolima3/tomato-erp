@@ -1,0 +1,62 @@
+[project]
+name = "tomato-backend"
+version = "0.1.0"
+description = "番茄大棚管理系统后端（FastAPI + SQLite）"
+requires-python = ">=3.11"
+# 运行依赖的直接声明在 backend/requirements.txt；生产用 requirements.lock 锁传递依赖与哈希。
+dependencies = []
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["backend"]
+exclude = [
+    ".git",
+    ".verify",
+    ".zcode",
+    "backend/data",
+    "**/__pycache__",
+]
+
+[tool.ruff.lint]
+# 当前闸门 = 「确定性的真问题」。刻意只开这几类，保证 CI 一旦红就是真该改。
+#
+# 后续可逐类上收（现在开启会砸出几百条存量问题，不适合一次性混进 CI）：
+#   UP031  printf 格式化 → f-string            （225 处）
+#   B904   except 里 raise 缺 from             （56 处）
+#   RUF005 列表拼接 → [*a, *b]                 （43 处）
+#   UP009  UTF-8 编码声明冗余                   （33 处，可 --fix）
+#   E741   单字母 l/I/O 变量名                  （已清零）
+#   SIM*   可简化分支                           （11 处）
+select = [
+    "F",    # Pyflakes：未定义名、未使用导入/变量、重复定义 —— 真 bug
+    "E4",   # 导入位置
+    "E7",   # 语句级错误
+    "E9",   # 语法/运行时致命错误
+    "W6",   # 废弃语法
+    "I",    # isort：导入排序
+]
+ignore = [
+    "E501",  # 行宽：现有长 SQL 字面量分散在多处，收紧前先统一处理
+]
+
+[tool.ruff.lint.per-file-ignores]
+# 过程脚本（迁移/冒烟/安全检查）允许在函数中间插 import 之外的历史写法
+"backend/smoke_test*.py" = ["E402"]
+"backend/security_check.py" = ["E402"]
+"backend/seed_demo.py" = ["E402"]
+
+[tool.ruff.format]
+# 与 .gitattributes 一致：项目使用 LF
+line-ending = "lf"
+
+[tool.pytest.ini_options]
+# 测试目录在 backend/tests（审计 2026-11-29 新增）
+testpaths = ["backend/tests"]
+pythonpath = ["backend"]
+addopts = "-q"
+filterwarnings = [
+    # starlette 提示 httpx 已改名 httpx2；两者 API 兼容，不影响断言
+    "ignore::DeprecationWarning",
+    "ignore::UserWarning",
+]
