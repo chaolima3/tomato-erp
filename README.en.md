@@ -26,7 +26,7 @@
   <a href="#-tech-stack"><b>Tech stack</b></a>
 </p>
 
-![Dashboard](docs/screenshots/dashboard.webp)
+![Dashboard](docs/screenshots/en/dashboard.webp)
 
 > **Clone and run — demo data included.** On first start the app auto-loads a bundled demo database, so you can browse real, clickable pages immediately.
 
@@ -78,19 +78,19 @@ docker compose up -d --build
 
 | Dashboard | Expenses |
 |---|---|
-| ![](docs/screenshots/dashboard.webp) | ![](docs/screenshots/expenses.webp) |
+| ![](docs/screenshots/en/dashboard.webp) | ![](docs/screenshots/en/expenses.webp) |
 
 | Greenhouse environment | Pest & disease alerts |
 |---|---|
-| ![](docs/screenshots/environment.webp) | ![](docs/screenshots/pests.webp) |
+| ![](docs/screenshots/en/environment.webp) | ![](docs/screenshots/en/pests.webp) |
 
 | Fertilizer recipes | Breeding workbench |
 |---|---|
-| ![](docs/screenshots/fertilizer.webp) | ![](docs/screenshots/breeding.webp) |
+| ![](docs/screenshots/en/fertilizer.webp) | ![](docs/screenshots/en/breeding.webp) |
 
 | Reports | Pesticide calculator |
 |---|---|
-| ![](docs/screenshots/reports.webp) | ![](docs/screenshots/spraycalc.webp) |
+| ![](docs/screenshots/en/reports.webp) | ![](docs/screenshots/en/spraycalc.webp) |
 
 ---
 
@@ -130,7 +130,7 @@ the full field table and error codes are in [`docs/device-ingest.md`](docs/devic
 ## 🧪 Tests & checks
 
 ```bash
-pip install -r backend/requirements-dev.txt
+pip install -r backend/requirements-dev.lock
 python -m pytest backend/tests -q          # 104 backend tests (isolated temp DB, never touches production)
 npm --prefix frontend run test             # 89 frontend tests
 npm run lint && npm run build              # ruff + eslint + vite build
